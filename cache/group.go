@@ -85,6 +85,11 @@ func (g *Group) Get(key string) (ByteView, error) {
 // 尝试从远端节点获取缓存,失败则调用GetLocally方法,利用singleflight防止缓存击穿
 func (g *Group) Load(key string) (ByteView, error) {
 	value, err := g.loader.Do(key, func() (value any, err error) {
+		// A previous flight may have filled the cache after Get observed a miss.
+		if cached, ok := g.mainCache.Get(key); ok {
+			return cached, nil
+		}
+
 		if g.peers != nil {
 			if peer, ok := g.peers.PickPeer(key); ok {
 				if value, err = g.GetFromPeer(peer, key); err == nil {

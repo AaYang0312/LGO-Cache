@@ -65,7 +65,7 @@ func (c *Cache) Add(key string, value Value) {
 		c.lst.MoveToBack(ele)
 		kv := ele.Value.(*entry)
 		c.nowBytes += int64(value.Len()) - int64(kv.value.Len())
-		ele.Value = value
+		kv.value = value
 	} else {
 		ele := c.lst.PushBack(&entry{key, value})
 		c.nowBytes += int64(value.Len()) + int64(len(key))
